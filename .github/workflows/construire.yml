@@ -55,3 +55,30 @@ jobs:
             ${{ matrix.projet }}/app/build/outputs/bundle/release/*.aab
             ${{ matrix.projet }}/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SIGNE: ${{ secrets.NYWELE_KEYSTORE_PASSWORD != '' }}
+    steps:
+      - uses: actions/download-artifact@v5
+        if: env.SIGNE == 'true'
+        with:
+          path: fichiers
+      - name: Déposer le .aab et le .apk dans « Releases »
+        if: env.SIGNE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p final
+          cp fichiers/Nywele-Android/bundle/release/app-release.aab final/Nywele.aab
+          cp fichiers/Nywele-Android/apk/release/app-release.apk final/Nywele.apk
+          cp fichiers/NywelePro-Android/bundle/release/app-release.aab final/NywelePro.aab
+          cp fichiers/NywelePro-Android/apk/release/app-release.apk final/NywelePro.apk
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" final/* -R "${{ github.repository }}" \
+            --title "Nywele et Nywele Pro · fabrication n° ${{ github.run_number }}" \
+            --notes "Fichiers .aab à envoyer dans Play Console. Fichiers .apk à installer directement sur un téléphone Android pour essayer."
