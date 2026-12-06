@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nywele</string>
+    <string name="choisir_fichier">Choisir une photo</string>
+    <string name="partager">Partager</string>
+    <string name="aucune_appli">Aucune application ne peut ouvrir ce lien.</string>
+    <string name="position_refusee">Sans la position, Nywele ne peut pas trouver de coiffeur près de vous. Vous pouvez l’autoriser dans les réglages.</string>
+    <string name="canal_urgent">Commandes</string>
+    <string name="canal_urgent_desc">Nouvelles commandes et alertes importantes</string>
+    <string name="canal_infos">Suivi et messages</string>
+    <string name="canal_infos_desc">Arrivée du coiffeur, messages du chat</string>
+</resources>
