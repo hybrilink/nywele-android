@@ -3,6 +3,10 @@ name: Construire les applications Android
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "fikisha/**"
+      - ".github/workflows/construire-fikisha.yml"
+      - "*.md"
   workflow_dispatch:
 
 jobs:

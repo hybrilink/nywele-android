@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fikisha Chauffeur</string>
+    <string name="choisir_fichier">Choisir une photo</string>
+    <string name="partager">Partager</string>
+    <string name="aucune_appli">Aucune application ne peut ouvrir ce lien.</string>
+    <string name="position_refusee">Sans la position, Fikisha Chauffeur ne peut pas vous proposer de courses autour de vous. Vous pouvez l’autoriser dans les réglages.</string>
+    <string name="micro_refuse">Sans le micro, les appels dans l’application ne peuvent pas fonctionner. Vous pouvez l’autoriser dans les réglages.</string>
+    <string name="canal_urgent">Nouvelles courses</string>
+    <string name="canal_urgent_desc">Demandes de course à accepter</string>
+    <string name="canal_infos">Suivi et messages</string>
+    <string name="canal_infos_desc">Arrivée, messages et suivi des courses</string>
+</resources>

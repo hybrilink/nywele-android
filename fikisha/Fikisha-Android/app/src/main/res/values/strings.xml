@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fikisha</string>
+    <string name="choisir_fichier">Choisir une photo</string>
+    <string name="partager">Partager</string>
+    <string name="aucune_appli">Aucune application ne peut ouvrir ce lien.</string>
+    <string name="position_refusee">Sans la position, Fikisha ne peut pas trouver de moto près de vous. Vous pouvez l’autoriser dans les réglages.</string>
+    <string name="micro_refuse">Sans le micro, les appels dans l’application ne peuvent pas fonctionner. Vous pouvez l’autoriser dans les réglages.</string>
+    <string name="canal_urgent">Courses</string>
+    <string name="canal_urgent_desc">Arrivée du chauffeur et alertes importantes</string>
+    <string name="canal_infos">Suivi et messages</string>
+    <string name="canal_infos_desc">Arrivée, messages et suivi des courses</string>
+</resources>

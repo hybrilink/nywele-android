@@ -1,0 +1,87 @@
+name: Construire Fikisha et Fikisha Chauffeur
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "fikisha/**"
+      - ".github/workflows/construire-fikisha.yml"
+  workflow_dispatch:
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [Fikisha-Android, FikishaChauffeur-Android]
+    defaults:
+      run:
+        working-directory: fikisha/${{ matrix.projet }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Préparer la clé de signature
+        env:
+          MDP: ${{ secrets.NYWELE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$MDP" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in ../../signature/nywele-upload.jks.enc \
+              -out "$RUNNER_TEMP/nywele-upload.jks" -pass env:MDP
+            {
+              echo "NYWELE_KEYSTORE=$RUNNER_TEMP/nywele-upload.jks"
+              echo "NYWELE_KEY_ALIAS=nywele"
+            } >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secret NYWELE_KEYSTORE_PASSWORD absent : fichiers non signés pour le Play Store."
+          fi
+
+      - name: Fabriquer le .aab (Play Store) et le .apk (test)
+        env:
+          NYWELE_KEYSTORE_PASSWORD: ${{ secrets.NYWELE_KEYSTORE_PASSWORD }}
+          NYWELE_KEY_PASSWORD: ${{ secrets.NYWELE_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.projet }}
+          path: |
+            fikisha/${{ matrix.projet }}/app/build/outputs/bundle/release/*.aab
+            fikisha/${{ matrix.projet }}/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SIGNE: ${{ secrets.NYWELE_KEYSTORE_PASSWORD != '' }}
+    steps:
+      - uses: actions/download-artifact@v5
+        if: env.SIGNE == 'true'
+        with:
+          path: fichiers
+      - name: Déposer le .aab et le .apk dans « Releases »
+        if: env.SIGNE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p final
+          cp fichiers/Fikisha-Android/bundle/release/app-release.aab final/Fikisha.aab
+          cp fichiers/Fikisha-Android/apk/release/app-release.apk final/Fikisha.apk
+          cp fichiers/FikishaChauffeur-Android/bundle/release/app-release.aab final/FikishaChauffeur.aab
+          cp fichiers/FikishaChauffeur-Android/apk/release/app-release.apk final/FikishaChauffeur.apk
+          TAG="fikisha-build-${{ github.run_number }}"
+          gh release create "$TAG" final/* -R "${{ github.repository }}" \
+            --title "Fikisha et Fikisha Chauffeur · fabrication n° ${{ github.run_number }}" \
+            --notes "Fichiers .aab à envoyer dans Play Console. Fichiers .apk à installer directement sur un téléphone Android pour essayer."
